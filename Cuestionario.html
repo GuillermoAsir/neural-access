@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>NEURAL ACCESS // CYBERPUNK UI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=VT323&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      height: 100%;
+      overflow: hidden;
+    }
+
+    #main-container {
+      height: 100vh;
+      overflow-y: auto;
+      overflow-x: hidden;
+      position: relative;
+      background: url('https://images-wixmp-ed30a86b8c4ca887773594c2.wixmp.com/f/884d4739-e1b4-4a0d-9915-e886ef4bf263/dcn1d41-dc000d1c-a3ee-41d1-bef9-1e71ffa358f5.gif?token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1cm46YXBwOjdlMGQxODg5ODIyNjQzNzNhNWYwZDQxNWVhMGQyNmUwIiwiaXNzIjoidXJuOmFwcDo3ZTBkMTg4OTgyMjY0MzczYTVmMGQ0MTVlYTBkMjZlMCIsIm9iaiI6W1t7InBhdGgiOiIvZi84ODRkNDczOS1lMWI0LTRhMGQtOTkxNS1lODg2ZWY0YmYyNjMvZGNuMWQ0MS1kYzAwMGQxYy1hM2VlLTQxZDEtYmVmOS0xZTcxZmZhMzU4ZjUuZ2lmIn1dXSwiYXVkIjpbInVybjpzZXJ2aWNlOmZpbGUuZG93bmxvYWQiXX0._i8_fuIIOJHr-6ETWdxzrv2_2qMzmejYRPFpVK_ZQyM') center/cover fixed;
+    }
+
+    #main-container::before {
+      content: '';
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0, 5, 15, 0.8);
+      z-index: -2;
+    }
+
+    /* Luces LED */
+    .led-strip {
+      position: fixed;
+      z-index: 999;
+    }
+    .led-top { top: 0; left: 0; width: 100%; height: 4px; background: linear-gradient(90deg, #00f7ff, #ff00aa, #00f7ff); animation: led-move 8s linear infinite; }
+    .led-bottom { bottom: 0; left: 0; width: 100%; height: 4px; background: linear-gradient(90deg, #ff00aa, #00f7ff, #ff00aa); animation: led-move 10s linear infinite reverse; }
+    .led-left { top: 0; left: 0; width: 4px; height: 100%; background: linear-gradient(180deg, #00f7ff, #ff00aa, #00f7ff); animation: led-move-vertical 12s linear infinite; }
+    .led-right { top: 0; right: 0; width: 4px; height: 100%; background: linear-gradient(180deg, #ff00aa, #00f7ff, #ff00aa); animation: led-move-vertical 14s linear infinite reverse; }
+
+    @keyframes led-move {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 200% 50%; }
+    }
+    @keyframes led-move-vertical {
+      0% { background-position: 50% 0%; }
+      100% { background-position: 50% 200%; }
+    }
+
+    /* Contenido */
+    .content {
+      padding: 2rem;
+      max-width: 720px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 10;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .header h1 {
+      font-size: 2.6rem;
+      font-family: 'Orbitron', sans-serif;
+      color: #00f7ff;
+      text-shadow:
+        0 0 5px #00f7ff,
+        0 0 10px #00f7ff,
+        0 0 20px #00f7ff,
+        0 0 40px #ff00aa;
+      letter-spacing: 2px;
+      animation: pulse 2s infinite alternate;
+    }
+
+    .header p {
+      font-family: 'VT323', monospace;
+      font-size: 1.3rem;
+      color: #ff00aa;
+      text-shadow: 0 0 8px rgba(255, 0, 170, 0.7);
+      margin-top: 0.5rem;
+    }
+
+    /* Formulario */
+    .form-wrapper {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow:
+        0 0 20px rgba(0, 247, 255, 0.6),
+        inset 0 0 10px rgba(0, 247, 255, 0.2);
+      margin-bottom: 2rem;
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(0, 247, 255, 0.3);
+    }
+
+    .form-wrapper::before {
+      content: '';
+      position: absolute;
+      top: -2px; left: -2px; right: -2px; bottom: -2px;
+      background: linear-gradient(45deg, #00f7ff, #ff00aa, #00f7ff, #ff00aa);
+      z-index: -1;
+      border-radius: 14px;
+      animation: border-move 3s linear infinite;
+    }
+
+    .form-iframe-container {
+      position: relative;
+      width: 100%;
+      height: 0;
+      padding-bottom: 3360%;
+    }
+
+    .form-iframe-container iframe {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+      box-shadow: inset 0 0 15px rgba(0, 247, 255, 0.15);
+      transform: translateZ(0);
+      will-change: transform;
+    }
+
+    .form-overlay {
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: linear-gradient(
+        to bottom,
+        rgba(0, 0, 0, 0.05),
+        rgba(0, 0, 0, 0.1)
+      );
+      pointer-events: none;
+      z-index: 2;
+      border-radius: 12px;
+    }
+
+    /* Ambiente sonoro */
+    #audio-container {
+      text-align: center;
+      margin: 2rem 0;
+      padding: 1.5rem;
+      background: rgba(0, 10, 20, 0.4);
+      border-radius: 12px;
+      border: 1px solid rgba(0, 247, 255, 0.3);
+      box-shadow: 0 0 15px rgba(0, 247, 255, 0.3);
+    }
+
+    #audio-container h3 {
+      font-family: 'Orbitron', sans-serif;
+      color: #00f7ff;
+      margin-bottom: 1rem;
+      text-shadow: 0 0 6px rgba(0, 247, 255, 0.7);
+    }
+
+    #toggle-mute {
+      background: #00f7ff;
+      color: #000;
+      border: none;
+      padding: 0.6rem 1.2rem;
+      font-family: 'Orbitron', sans-serif;
+      font-weight: bold;
+      border-radius: 4px;
+      cursor: pointer;
+      box-shadow: 0 0 8px rgba(0, 247, 255, 0.7);
+      transition: all 0.2s ease;
+      margin-top: 1rem;
+      display: inline-block;
+    }
+
+    #toggle-mute:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 15px rgba(0, 247, 255, 0.9);
+    }
+
+    #toggle-mute.muted {
+      background: #ff00aa;
+      box-shadow: 0 0 8px rgba(255, 0, 170, 0.7);
+    }
+
+    /* Temporizador */
+    .timer {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      font-family: 'VT323', monospace;
+      font-size: 1.2rem;
+      color: #00f7ff;
+      text-shadow: 0 0 8px #00f7ff;
+      z-index: 100;
+      background: rgba(0, 0, 0, 0.4);
+      padding: 0.4rem 0.8rem;
+      border-radius: 4px;
+    }
+
+    /* Pie de página */
+    footer {
+      text-align: center;
+      padding: 1.5rem 0;
+      font-family: 'VT323', monospace;
+      color: #ff00aa;
+      text-shadow: 0 0 6px rgba(255, 0, 170, 0.7);
+      font-size: 1rem;
+    }
+
+    /* Boot screen */
+    #boot-screen {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: #000;
+      color: #00f7ff;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+      font-family: 'VT323', monospace;
+      font-size: 1.5rem;
+      text-align: center;
+      opacity: 1;
+      transition: opacity 1s ease;
+    }
+    #boot-screen.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Cursor */
+    #custom-cursor {
+      position: fixed;
+      width: 24px;
+      height: 24px;
+      border: 2px solid #00f7ff;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      mix-blend-mode: difference;
+      transition: transform 0.1s ease, width 0.2s, height 0.2s;
+      box-shadow:
+        0 0 10px #00f7ff,
+        0 0 20px #00f7ff;
+    }
+    #custom-cursor.hover {
+      width: 32px;
+      height: 32px;
+      border-color: #ff00aa;
+      box-shadow:
+        0 0 15px #ff00aa,
+        0 0 30px #ff00aa;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar {
+      width: 10px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(0, 0, 0, 0.3);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(#00f7ff, #ff00aa);
+      border-radius: 5px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Luces LED -->
+  <div class="led-strip led-top"></div>
+  <div class="led-strip led-bottom"></div>
+  <div class="led-strip led-left"></div>
+  <div class="led-strip led-right"></div>
+
+  <!-- Boot Screen -->
+  <div id="boot-screen">
+    <div>> INITIALIZING NEURAL INTERFACE...</div>
+    <div>> LOADING CYBER GRID...</div>
+    <div>> DECRYPTING USER PROFILE...</div>
+    <div style="margin-top: 2rem;">> SYSTEM ONLINE</div>
+  </div>
+
+  <!-- Temporizador -->
+  <div class="timer" id="system-timer">SISTEMA ACTIVO: 00:00:00</div>
+
+  <!-- Contenedor principal -->
+  <div id="main-container">
+    <div class="content">
+      <div class="header">
+        <h1>ACCESO AL SISTEMA NEURAL</h1>
+        <p>AUTENTICACIÓN REQUERIDA</p>
+      </div>
+
+      <!-- Reproductor de ambiente -->
+      <div id="audio-container">
+        <h3>🎧 AMBIENTE: LLUVIA EN LA CIUDAD</h3>
+        <audio id="city-rain-audio" loop>
+          <source src="lluvia.mp3" type="audio/mpeg">
+          Tu navegador no soporta audio.
+        </audio>
+        <button id="toggle-mute">🔇 MUTE AMBIENTE</button>
+      </div>
+
+      <!-- Formulario -->
+      <div class="form-wrapper">
+        <div class="form-iframe-container">
+          <iframe src="https://docs.google.com/forms/d/e/1FAIpQLSdA2MZ--ZNvysdOQeKzIzNWlcksIrmqaU5pXrgnxyNQ2Mph6g/viewform?embedded=true" frameborder="0" marginheight="0" marginwidth="0">Cargando…</iframe>
+          <div class="form-overlay"></div>
+        </div>
+      </div>
+
+      <footer>
+        © 2025 NEURAL CORP. | ACCESO CONCEDIDO A USUARIO: [NOMBRE CLASIFICADO]
+      </footer>
+    </div>
+  </div>
+
+  <!-- Cursor -->
+  <div id="custom-cursor"></div>
+
+  <script>
+    // === BOOT SEQUENCE ===
+    setTimeout(() => {
+      document.getElementById('boot-screen').classList.add('hidden');
+    }, 2500);
+
+    // === TEMPORIZADOR ===
+    let seconds = 0;
+    const timerEl = document.getElementById('system-timer');
+    setInterval(() => {
+      seconds++;
+      const hrs = String(Math.floor(seconds / 3600)).padStart(2, '0');
+      const mins = String(Math.floor((seconds % 3600) / 60)).padStart(2, '0');
+      const secs = String(seconds % 60).padStart(2, '0');
+      timerEl.textContent = `SISTEMA ACTIVO: ${hrs}:${mins}:${secs}`;
+    }, 1000);
+
+    // === CURSOR PERSONALIZADO ===
+    const cursor = document.getElementById('custom-cursor');
+    let mouseX = 0, mouseY = 0;
+    let posX = 0, posY = 0;
+    const speed = 0.2;
+
+    document.addEventListener('mousemove', (e) => {
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+      document.body.style.cursor = 'none';
+    });
+
+    function animateCursor() {
+      const distX = mouseX - posX;
+      const distY = mouseY - posY;
+      posX += distX * speed;
+      posY += distY * speed;
+
+      cursor.style.left = posX + 'px';
+      cursor.style.top = posY + 'px';
+
+      requestAnimationFrame(animateCursor);
+    }
+    animateCursor();
+
+    document.querySelectorAll('.form-wrapper, #toggle-mute, a, button').forEach(el => {
+      el.addEventListener('mouseenter', () => cursor.classList.add('hover'));
+      el.addEventListener('mouseleave', () => cursor.classList.remove('hover'));
+    });
+
+    // === CONTROL DE SONIDO LOCAL ===
+    const audio = document.getElementById('city-rain-audio');
+    const muteButton = document.getElementById('toggle-mute');
+    let isMuted = false;
+
+    // Intentar reproducir al cargar (necesita interacción del usuario en muchos navegadores)
+    window.addEventListener('click', () => {
+      audio.play().catch(e => console.log("Reproducción bloqueada por el navegador. Haz clic en la página para activar el sonido."));
+    });
+
+    muteButton.addEventListener('click', function() {
+      if (isMuted) {
+        audio.muted = false;
+        muteButton.textContent = '🔇 MUTE AMBIENTE';
+        muteButton.classList.remove('muted');
+        isMuted = false;
+      } else {
+        audio.muted = true;
+        muteButton.textContent = '🔊 UNMUTE AMBIENTE';
+        muteButton.classList.add('muted');
+        isMuted = true;
+      }
+    });
+
+    // Efecto de onda al hacer clic
+    document.addEventListener('click', (e) => {
+      const ripple = document.createElement('span');
+      ripple.style.cssText = `
+        position: fixed;
+        border-radius: 50%;
+        pointer-events: none;
+        z-index: 9998;
+        transform: translate(-50%, -50%);
+        opacity: 0.7;
+        border: 2px solid #00f7ff;
+        left: ${e.clientX}px;
+        top: ${e.clientY}px;
+        width: 0;
+        height: 0;
+        animation: ripple 0.6s forwards;
+      `;
+      document.body.appendChild(ripple);
+      setTimeout(() => ripple.remove(), 600);
+    });
+
+    const style = document.createElement('style');
+    style.textContent = `
+      @keyframes ripple {
+        to {
+          width: 60px;
+          height: 60px;
+          opacity: 0;
+          border-color: #ff00aa;
+        }
+      }
+    `;
+    document.head.appendChild(style);
+  </script>
+</body>
+</html>
